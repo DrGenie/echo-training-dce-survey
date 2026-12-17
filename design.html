@@ -45,6 +45,7 @@
       <div id="tasks"></div>
     </main>
   </div>
+  <script src="js/level-icons.js"></script>
   <script src="js/config.js"></script>
   <script src="js/design.js"></script>
   <script>
@@ -54,6 +55,10 @@
     function m(t) {
       var c = window.MONEY[document.getElementById("country").value];
       return t.replace("{pay}", c.pay).replace("{low}", c.low).replace("{high}", c.high);
+    }
+    function lv(k, i) {
+      var ic = window.LEVEL_ICONS ? window.LEVEL_ICONS.svg(A[k].icon, i, 32) : "";
+      return '<span class="lv"><span class="ic" aria-hidden="true">' + ic + "</span><span>" + esc(m(A[k].levels[i])) + "</span></span>";
     }
     function draw() {
       document.getElementById("stats").innerHTML =
@@ -65,7 +70,7 @@
       document.getElementById("levels").innerHTML = "<tr><th>Feature</th><th>Description</th><th>Levels</th></tr>" +
         A.map(function (a) {
           return "<tr><td><b>" + esc(a.name) + "</b></td><td>" + esc(a.help) + "</td><td>" +
-            a.levels.map(function (l, i) { return i + ". " + esc(m(l)); }).join("<br>") + "</td></tr>";
+            a.levels.map(function (l, i) { return lv(A.indexOf(a), i); }).join("") + "</td></tr>";
         }).join("");
 
       document.getElementById("freq").innerHTML = "<tr><th>Feature</th><th>How often each level appears (of 32 programme profiles)</th></tr>" +
@@ -81,7 +86,7 @@
           '<table class="d"><tr><th style="width:30%">Feature</th><th>Programme A</th><th>Programme B</th></tr>' +
           A.map(function (a, k) {
             var same = t.A[k] === t.B[k] ? ' class="same"' : "";
-            return "<tr" + same + "><td>" + esc(a.name) + "</td><td>" + esc(m(a.levels[t.A[k]])) + "</td><td>" + esc(m(a.levels[t.B[k]])) + "</td></tr>";
+            return "<tr" + same + "><td>" + esc(a.name) + "</td><td>" + lv(k, t.A[k]) + "</td><td>" + lv(k, t.B[k]) + "</td></tr>";
           }).join("") + "</table></div>";
       }).join("");
     }

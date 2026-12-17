@@ -55,6 +55,14 @@
     return t.replace("{pay}", m.pay).replace("{low}", m.low).replace("{high}", m.high);
   }
   function levelText(k, code) { return money(A[k].levels[code]); }
+  // picture for a feature level, from the shared icon set; empty if the icon file is missing
+  function levelIcon(k, code, size) {
+    try { return window.LEVEL_ICONS ? window.LEVEL_ICONS.svg(A[k].icon, code, size || 40) || "" : ""; } catch (e) { return ""; }
+  }
+  function level(k, code) {
+    var ic = levelIcon(k, code);
+    return '<span class="lv">' + (ic ? '<span class="ic" aria-hidden="true">' + ic + "</span>" : "") + "<span>" + esc(levelText(k, code)) + "</span></span>";
+  }
 
   /* ---------- navigation ---------- */
   function go(i) {
@@ -197,7 +205,7 @@
   function guideTable() {
     return '<div class="guide">' + A.map(function (a) {
       return '<div class="guide-row"><h3>' + esc(a.name) + "</h3><p>" + esc(a.help) + "</p><ul>" +
-        a.levels.map(function (l) { return "<li>" + esc(money(l)) + "</li>"; }).join("") + "</ul></div>";
+        a.levels.map(function (l, i) { return "<li>" + level(A.indexOf(a), i) + "</li>"; }).join("") + "</ul></div>";
     }).join("") + "</div>";
   }
 
@@ -225,8 +233,8 @@
     var rows = A.map(function (attr, k) {
       var same = a[k] === b[k];
       return '<div class="cg-row' + (same ? " same" : "") + '"><div class="cg-name">' + esc(attr.name) + "</div>" +
-        '<div class="cg-cell' + (chosen === "A" ? " on" : "") + '" data-pick="A">' + esc(levelText(k, a[k])) + "</div>" +
-        '<div class="cg-cell' + (chosen === "B" ? " on" : "") + '" data-pick="B">' + esc(levelText(k, b[k])) + "</div></div>";
+        '<div class="cg-cell' + (chosen === "A" ? " on" : "") + '" data-pick="A">' + level(k, a[k]) + "</div>" +
+        '<div class="cg-cell' + (chosen === "B" ? " on" : "") + '" data-pick="B">' + level(k, b[k]) + "</div></div>";
     }).join("");
     return '<div class="cg">' + head + rows + "</div>";
   }

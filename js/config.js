@@ -27,6 +27,7 @@ window.MONEY = {
 window.ATTRIBUTES = [
   {
     key: "mode",
+    icon: 1,             // feature id in level-icons.js (shared with the expert scorecard)
     name: "How the training is delivered",
     help: "Whether you attend in person, online, or a mix of both.",
     levels: [
@@ -37,6 +38,7 @@ window.ATTRIBUTES = [
   },
   {
     key: "timing",
+    icon: 5,             // feature id in level-icons.js (shared with the expert scorecard)
     name: "When sessions take place",
     help: "Whether sessions are held during your working day or in your own time.",
     levels: [
@@ -47,6 +49,7 @@ window.ATTRIBUTES = [
   },
   {
     key: "time",
+    icon: "time",             // feature id in level-icons.js (shared with the expert scorecard)
     name: "Time needed each month",
     help: "The total time you would spend in sessions in a month.",
     levels: [
@@ -57,6 +60,7 @@ window.ATTRIBUTES = [
   },
   {
     key: "format",
+    icon: 8,             // feature id in level-icons.js (shared with the expert scorecard)
     name: "What happens in sessions",
     help: "How much of each session is teaching and how much is discussion of real patient cases.",
     levels: [
@@ -67,6 +71,7 @@ window.ATTRIBUTES = [
   },
   {
     key: "mentor",
+    icon: 9,             // feature id in level-icons.js (shared with the expert scorecard)
     name: "Specialist support between sessions",
     help: "Whether you can get advice from a specialist about your own patients outside the sessions.",
     levels: [
@@ -77,6 +82,7 @@ window.ATTRIBUTES = [
   },
   {
     key: "cert",
+    icon: 12,             // feature id in level-icons.js (shared with the expert scorecard)
     name: "Certificate and CPD credit",
     help: "What you receive when you complete the programme, and whether it counts for licence renewal.",
     levels: [
@@ -87,6 +93,7 @@ window.ATTRIBUTES = [
   },
   {
     key: "money",
+    icon: 15,             // feature id in level-icons.js (shared with the expert scorecard)
     name: "Money",
     help: "Whether you pay to take part, take part for free, or receive an allowance for each month of the programme.",
     levels: [

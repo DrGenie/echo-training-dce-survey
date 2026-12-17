@@ -127,6 +127,7 @@ table.d { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0
 table.d th, table.d td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
 table.d th { background: var(--soft); font-weight: 600; }
 table.d tr.same td { color: var(--muted); }
+table.d .lv .ic { width: 32px; height: 32px; }
 .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 8px 0 24px; }
 .summary div { background: var(--soft); border-radius: 12px; padding: 14px; }
 .summary strong { display: block; font-size: 30px; line-height: 1.1; }
@@ -134,6 +135,13 @@ table.d tr.same td { color: var(--muted); }
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 .toolbar select { width: auto; margin: 0; }
 .scroll { overflow-x: auto; }
+
+/* level pictures */
+.lv { display: flex; gap: 10px; align-items: center; }
+.ic { flex: none; width: 44px; height: 44px; color: var(--ink); display: grid; place-items: center; }
+.ic svg { width: 100%; height: 100%; display: block; }
+.guide-row ul { list-style: none; padding: 0; display: grid; gap: 8px; margin-top: 6px; }
+.cg-row.same .cg-cell { color: var(--muted); }
 
 /* phones */
 @media (max-width: 640px) {
@@ -158,5 +166,7 @@ table.d tr.same td { color: var(--muted); }
   .grid-cell-label { display: inline; }
   .task-top { align-items: flex-start; }
   .error { text-align: left; }
+  .cg-cell .lv { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .ic { width: 34px; height: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { #bar { transition: none; } }

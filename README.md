@@ -90,3 +90,7 @@ Dr Rocco Friebel, Department of Health Policy, LSE (R.Friebel@lse.ac.uk)
 - Someone who reported Project ECHO or tele-mentoring training is not offered "I had not heard of Project ECHO".
 - Device for online training only lists devices the respondent said they have.
 - Answers filled in automatically are marked with an `_auto` column in the export.
+
+## Level pictures
+
+Each feature level has a small picture, shown in the choice table, the feature guide and `design.html`. They come from `js/level-icons.js`, the same file used by the expert scorecard, so both sites show identical visuals. Pictures encode size where there is one (filled hour blocks for time per month, outgoing or incoming coins for money) and are drawn in the page's own colours, so they work in light and dark mode. If the file is missing, the survey still works with text only.
