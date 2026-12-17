@@ -7,14 +7,19 @@ window.STUDY = {
   contactName: "Dr Rocco Friebel",
   contactEmail: "R.Friebel@lse.ac.uk",
   ethicsRef: "",            // LSE Research Ethics Review Board reference, e.g. "123456". Shown when filled in.
-  draftBanner: true,        // shows the "draft for team review" strip at the top of every page
+  draftBanner: true,        // shows a "draft" strip, but only in review mode (index.html?preview)
   tasksPerRespondent: 8
 };
 
-/* Money amounts per country, used in the "Money" feature. Illustrative values for review with the country teams. */
+/* Money amounts per country, used in the "Money" feature, per month of the programme.
+   Set at about 4% (fee and smaller allowance) and 9% (larger allowance) of a typical monthly entry salary:
+   Ethiopia 11,500 birr (bachelor's degree entry pay in the civil service from September 2025);
+   Somaliland about US$250 (public sector pay of roughly US$150 to US$500 a month).
+   The fee and the smaller allowance are the same size, so the model can test whether paying and
+   receiving the same amount are valued equally. To be confirmed with the country teams. */
 window.MONEY = {
-  Ethiopia:   { pay: "300 birr", low: "500 birr", high: "1,000 birr" },
-  Somaliland: { pay: "US$5",     low: "US$10",    high: "US$20" }
+  Ethiopia:   { pay: "500 birr", low: "500 birr", high: "1,000 birr" },
+  Somaliland: { pay: "US$10",    low: "US$10",    high: "US$20" }
 };
 
 /* Features shown in the choice questions, in display order.

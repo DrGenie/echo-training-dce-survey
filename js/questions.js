@@ -9,6 +9,11 @@
     return function (s) { return s.answers.S1 === "Somaliland" ? som : eth; };
   }
   function country(s) { return s.answers.S1 || "your country"; }
+  function isDoctor(s) { return /^Medical doctor/.test(s.answers.S3 || ""); }
+  function has(s, id, v) { return (s.answers[id] || []).indexOf(v) >= 0; }
+  var CAPITAL = { Ethiopia: "Addis Ababa", Somaliland: "Hargeisa" };
+  // most years someone can have worked since qualifying, given their age band (qualifying at 18 at the earliest)
+  var MAX_YEARS = { "18 to 24": 6, "25 to 29": 11, "30 to 34": 16 };
 
   var ETH_REGIONS = ["Addis Ababa", "Afar", "Amhara", "Benishangul-Gumuz", "Central Ethiopia", "Dire Dawa", "Gambela",
     "Harari", "Oromia", "Sidama", "Somali", "South Ethiopia", "South West Ethiopia Peoples\u2019", "Tigray"];
@@ -133,18 +138,41 @@
             "Paediatrics and child health", "Obstetrics, gynaecology and maternal health", "Emergency and critical care",
             "Anaesthesia", "Public health or primary health care", "Mental health", { label: "Other", specify: true }] },
         { id: "W3", type: "single", text: "What is the highest qualification you hold?", pnts: true,
-          options: ["Diploma", "Bachelor\u2019s degree", "Medical degree (MD or MBBS)", "Master\u2019s degree",
-            "Specialist qualification", "PhD", { label: "Other", specify: true }] },
+          options: function (s) {
+            return isDoctor(s) ?
+              ["Medical degree (MD or MBBS)", "Master\u2019s degree", "Specialist qualification", "PhD", { label: "Other", specify: true }] :
+              ["Diploma", "Bachelor\u2019s degree", "Master\u2019s degree", "PhD", { label: "Other", specify: true }];
+          } },
         { id: "W4", type: "single", text: "How many years have you worked as a health professional since your first qualification?", pnts: true,
-          options: ["Less than 2 years", "2 to 4 years", "5 to 9 years", "10 to 19 years", "20 years or more"] },
+          options: function (s) {
+            var all = [["Less than 2 years", 0], ["2 to 4 years", 2], ["5 to 9 years", 5], ["10 to 19 years", 10], ["20 years or more", 20]];
+            var max = MAX_YEARS[s.answers.S2];
+            return all.filter(function (o) { return max == null || o[1] <= max; }).map(function (o) { return o[0]; });
+          } },
         { id: "W5", type: "single", text: "What type of facility do you mainly work in?", pnts: true,
           options: byCountry(ETH_FACILITY, SOM_FACILITY) },
         { id: "W6", type: "single", text: "Who owns the facility?", pnts: true,
+          derive: function (s) {
+            var f = s.answers.W5 || "";
+            if (/^Private/.test(f)) return "Private for-profit owner";
+            if (f === "NGO-run facility") return "Non-governmental or faith-based organisation";
+            return null;
+          },
           options: ["Government", "Private for-profit owner", "Non-governmental or faith-based organisation", "Don\u2019t know"] },
         { id: "W7", type: "single", text: "In which region do you mainly work?", pnts: true,
-          options: byCountry(ETH_REGIONS, SOM_REGIONS), dropdown: true },
+          options: byCountry(ETH_REGIONS, SOM_REGIONS), dropdown: true }
+      ]
+    },
+    {
+      id: "work2", kind: "questions", title: "About your workplace and working hours",
+      questions: [
         { id: "W8", type: "single", text: "How would you describe the area where your facility is located?", pnts: true,
-          options: ["Capital city", "Other city or large town", "Small town", "Rural area"] },
+          derive: function (s) { return s.answers.W7 === "Addis Ababa" ? "Capital city (Addis Ababa)" : null; },
+          options: function (s) {
+            var o = [];
+            if (s.answers.W7 === "Maroodi Jeex" || s.answers.W7 === "Prefer not to say" || !s.answers.W7) o.push("Capital city (" + CAPITAL[s.answers.S1 === "Somaliland" ? "Somaliland" : "Ethiopia"] + ")");
+            return o.concat(["Regional capital or other large town", "Small town", "Rural area"]);
+          } },
         { id: "W9", type: "single", text: "How long does it usually take you to travel from your workplace to the place where in-person trainings are normally held?", pnts: true,
           options: ["Less than 1 hour", "1 to 3 hours", "More than 3 hours but less than a day", "A day or more", "Don\u2019t know"] },
         { id: "W10", type: "single", text: "Do you have a management or supervisory role (for example, head of a ward, department or facility)?", pnts: true,
@@ -165,17 +193,22 @@
         { id: "T1", type: "single", text: "In the last 12 months, how many in-service training courses or workshops have you attended, in person or online?", pnts: true,
           options: ["None", "1", "2 to 3", "4 to 5", "6 or more"] },
         { id: "T2", type: "multi", text: "In the last 12 months, did you take part in training delivered in any of these ways? Select all that apply.",
+          derive: function (s) { return s.answers.T1 === "None" ? ["None of these"] : null; },
           options: ["In person", "Live online sessions (for example Zoom, Teams or Google Meet)", "Recorded online courses or videos",
             "Training through WhatsApp or Telegram groups", "Project ECHO or another tele-mentoring programme", "None of these"],
           exclusive: ["None of these"] },
         { id: "T3", type: "single", text: "Have you ever taken part in a Project ECHO programme (for example SPACES-ECHO)?",
-          options: ["Yes, I attended regularly", "Yes, I attended a few sessions", "No, but I have heard of Project ECHO",
-            "No, and I had not heard of Project ECHO before this survey"] },
+          options: function (s) {
+            var yes = ["Yes, I attended regularly", "Yes, I attended a few sessions"];
+            return has(s, "T2", "Project ECHO or another tele-mentoring programme") ? yes.concat(["No, but I have taken part in another tele-mentoring programme"]) :
+              yes.concat(["No, but I have heard of Project ECHO", "No, and I had not heard of Project ECHO before this survey"]);
+          } },
         { id: "T4", type: "single", text: "Overall, how useful was Project ECHO for your work?",
           showIf: function (s) { return /^Yes/.test(s.answers.T3 || ""); },
           options: ["Not at all useful", "Slightly useful", "Moderately useful", "Very useful", "Extremely useful"] },
         { id: "T5", type: "single", text: "When you attended in-service training in the last 12 months, did you receive a per diem, allowance or other payment for attending?", pnts: true,
-          options: ["Yes, for all or most trainings", "Yes, for some trainings", "No", "I did not attend any training"] },
+          derive: function (s) { return s.answers.T1 === "None" ? "I did not attend any training" : null; },
+          options: ["Yes, for all or most trainings", "Yes, for some trainings", "No"] },
         { id: "T6", type: "single", text: "In the last 12 months, have you paid with your own money for any training or course?", pnts: true,
           options: ["Yes", "No"] },
         { id: "T7", type: "single", text: "Do you need continuing professional development (CPD) credits to renew your professional licence or registration?", pnts: true,
@@ -204,7 +237,11 @@
           options: ["Smartphone", "Basic mobile phone (not a smartphone)", "Laptop or desktop computer", "Tablet", "None of these"],
           exclusive: ["None of these"] },
         { id: "G2", type: "single", text: "Which device would you most likely use to join an online training session?", pnts: true,
-          options: ["Smartphone", "Laptop or desktop computer", "Tablet", "A shared computer at work", "I would not be able to join online"] },
+          options: function (s) {
+            var own = [["Smartphone", "Smartphone"], ["Laptop or desktop computer", "Laptop or desktop computer"], ["Tablet", "Tablet"]]
+              .filter(function (d) { return has(s, "G1", d[0]); }).map(function (d) { return d[1]; });
+            return own.concat(["A shared computer at work", "I would not be able to join online"]);
+          } },
         { id: "G3", type: "multi", text: "Where would you usually connect to the internet for an online training session? Select all that apply.",
           options: ["At work, using the facility\u2019s internet", "At work, using my own mobile data", "At home, using Wi-Fi",
             "At home, using my own mobile data", "Somewhere else (for example an internet caf\u00e9)", "I do not usually have internet access"],

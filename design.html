@@ -5,36 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Choice design: training and mentoring preferences survey</title>
   <meta name="claude:search" content="A reference page listing the features, levels and every choice task of a discrete choice experiment survey, with design statistics and level counts in tables.">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d6b74'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <style>
-    table.d { border-collapse: collapse; width: 100%; font-size: .85rem; margin: 8px 0 18px; }
-    table.d th, table.d td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
-    table.d th { background: var(--soft); }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 20px; }
-    .stats div { background: var(--brand-soft); border-radius: 8px; padding: 10px 12px; }
-    .stats b { display: block; font-size: 1.3rem; }
-    .stats span { font-size: .8rem; color: var(--muted); }
-    .task { margin-bottom: 22px; }
+    .task { margin-bottom: 24px; }
     .task h3 { margin: 0 0 6px; }
-    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-    .toolbar select { width: auto; margin: 0; }
-    @media (max-width: 640px) { .stats { grid-template-columns: 1fr 1fr; } }
+    h2 { margin: 26px 0 8px; }
   </style>
 </head>
 <body>
-  <header class="site-head"><div class="wrap"><span class="brand">Choice design for team review</span><span class="sub"><a href="index.html" style="color:#fff">Open the survey</a></span></div></header>
+  <header class="top bare">
+    <div class="wrap">
+      <p class="study">ECHO or In-Person? Health Professionals' Preferences for Scalable Training in Ethiopia and Somaliland</p>
+      <p class="site-title">Choice design for team review</p>
+    </div>
+  </header>
   <div class="wrap">
-    <main class="card">
+    <main>
       <h1>Features, levels and choice tasks</h1>
       <p>This page lists every choice task used in the current draft of the survey. Respondents are assigned at random to one of two blocks and see that block&rsquo;s eight tasks in random order. After choosing between Programme A and Programme B, they are asked whether they would sign up for the programme they chose, or neither (dual response).</p>
       <p class="muted">The design was built for this draft with a D-efficient search for a multinomial logit model with zero priors and dummy coding. Fully online programmes are never shown with the larger allowance, and no task shows the same level on more than two features. The final design will be generated in NGENE after the expert scoring and the pilot.</p>
-      <div class="stats" id="stats"></div>
+      <div class="summary" id="stats"></div>
 
       <h2>Features and levels</h2>
       <div class="toolbar"><label for="country">Money amounts for</label>
         <select id="country"><option>Ethiopia</option><option>Somaliland</option></select></div>
-      <table class="d" id="levels"></table>
+      <div class="scroll"><table class="d" id="levels"></table></div>
 
       <h2>Level frequency across the design</h2>
       <table class="d" id="freq"></table>
@@ -42,7 +41,7 @@
       <h2>Choice tasks</h2>
       <div class="toolbar"><label for="blk">Show</label>
         <select id="blk"><option value="0">Both blocks</option><option value="1">Block 1</option><option value="2">Block 2</option></select>
-        <a href="index.html?preview">Open the survey in review mode</a></div>
+        <a href="index.html?preview">Open the survey in review mode</a> &middot; <a href="index.html">Open the survey</a></div>
       <div id="tasks"></div>
     </main>
   </div>
@@ -58,10 +57,10 @@
     }
     function draw() {
       document.getElementById("stats").innerHTML =
-        "<div><b>" + A.length + "</b><span>features</span></div>" +
-        "<div><b>" + D.tasks.length + "</b><span>tasks in 2 blocks</span></div>" +
-        "<div><b>" + D.dError + "</b><span>D-error (MNL, zero priors)</span></div>" +
-        "<div><b>" + D.maxAbsCorr + "</b><span>largest correlation between features</span></div>";
+        "<div><strong>" + A.length + "</strong><span>features</span></div>" +
+        "<div><strong>" + D.tasks.length + "</strong><span>tasks in 2 blocks of 8</span></div>" +
+        "<div><strong>" + D.dError + "</strong><span>D-error (MNL, zero priors)</span></div>" +
+        "<div><strong>" + D.maxAbsCorr + "</strong><span>largest correlation between features</span></div>";
 
       document.getElementById("levels").innerHTML = "<tr><th>Feature</th><th>Description</th><th>Levels</th></tr>" +
         A.map(function (a) {
@@ -81,7 +80,7 @@
         return '<div class="task"><h3>Task ' + t.id + ' <span class="muted">(block ' + t.block + ")</span></h3>" +
           '<table class="d"><tr><th style="width:30%">Feature</th><th>Programme A</th><th>Programme B</th></tr>' +
           A.map(function (a, k) {
-            var same = t.A[k] === t.B[k] ? ' style="background:#f7f7f7"' : "";
+            var same = t.A[k] === t.B[k] ? ' class="same"' : "";
             return "<tr" + same + "><td>" + esc(a.name) + "</td><td>" + esc(m(a.levels[t.A[k]])) + "</td><td>" + esc(m(a.levels[t.B[k]])) + "</td></tr>";
           }).join("") + "</table></div>";
       }).join("");

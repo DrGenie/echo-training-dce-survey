@@ -81,7 +81,9 @@
   }
   function pageVisible(p) {
     if (p.kind !== "questions") return true;
-    return p.questions.some(function (q) { return !q.showIf || q.showIf(state); });
+    var any = p.questions.some(function (q) { return (!q.showIf || q.showIf(state)) && !(q.derive && q.derive(state) != null); });
+    if (!any) prepareQuestions(p);
+    return any;
   }
 
   /* ---------- progress ---------- */
@@ -93,11 +95,22 @@
   }
 
   /* ---------- rendering ---------- */
+  var LABELS = { consent: "Information and consent", screening: "Eligibility", intro1: "About the choice questions",
+    intro2: "About the choice questions", intro3: "About the choice questions", practice: "Practice question",
+    debrief1: "About your choices", debrief2: "About your choices", work: "About you and your work", work2: "About you and your work",
+    training: "Your training experience", digital: "Internet and digital access", career: "Workload and career plans",
+    final: "Final comments", pis: "Information and consent" };
+
   function shell(inner, opts) {
     opts = opts || {};
-    var bar = opts.noProgress ? "" :
-      '<div class="progress" aria-label="Progress"><div style="width:' + progress() + '%"></div></div>';
-    app.innerHTML = bar + '<main class="card">' + inner + "</main>";
+    var top = document.getElementById("top");
+    top.classList.toggle("bare", !!opts.noProgress);
+    var p = window.PAGES[state.page];
+    document.getElementById("bar").style.width = progress() + "%";
+    document.getElementById("steplabel").textContent = p.kind === "tasks" ?
+      "Choice questions" : (LABELS[p.id] || "");
+    document.getElementById("stepright").textContent = progress() + "% complete";
+    app.innerHTML = inner;
     if (PREVIEW) previewBar();
   }
 
@@ -139,12 +152,10 @@
   /* ----- welcome and information ----- */
   function renderWelcome() {
     shell(
-      '<p class="eyebrow">' + esc(S.institution) + "</p>" +
-      "<h1>" + esc(S.title) + "</h1>" +
-      "<p>Thank you for your interest in this study.</p>" +
+      "<h1>Thank you for your interest in this study</h1>" +
       "<p>We want to understand what doctors, nurses and midwives in Ethiopia and Somaliland look for in training and mentoring programmes. Some programmes are held face-to-face. Others are held online, where specialists and health workers meet in regular video sessions to discuss real patient cases.</p>" +
       "<p>In this survey you will compare pairs of training programmes and tell us which one you would choose, or whether you would choose neither. You will then answer some questions about your work and your experience of training.</p>" +
-      '<dl class="facts"><div><dt>Time</dt><dd>About 20 minutes</dd></div><div><dt>Anonymous</dt><dd>We do not ask for your name, phone number, email or facility</dd></div><div><dt>Voluntary</dt><dd>You can stop at any time before you submit</dd></div></dl>' +
+      '<ul class="keys"><li><b>Time</b> About 20 minutes</li><li><b>Anonymous</b> We do not ask for your name, phone number, email address or facility</li><li><b>Voluntary</b> You can stop at any time before you submit</li></ul>' +
       "<p>On the next page you will find the full study information. Please read it before you decide whether to take part.</p>" +
       navButtons("Start", true), { noProgress: true });
     bind();
@@ -153,7 +164,7 @@
   function renderPIS() {
     var ethics = S.ethicsRef ? " (approval number " + esc(S.ethicsRef) + ")" : "";
     shell(
-      '<p class="eyebrow">Participant information</p><h1>' + esc(S.fullTitle) + "</h1>" +
+      '<p class="part">Participant information</p><h1>' + esc(S.fullTitle) + "</h1>" +
       '<div class="pis" id="pis">' +
       "<p>You are invited to take part in the research project named above. It is being conducted by researchers from The London School of Economics and Political Science and the University of Newcastle (Australia).</p>" +
       "<h3>What is the research study about?</h3><p>This research aims to understand what healthcare professionals in Ethiopia and Somaliland prefer when it comes to the design of continuing professional education and mentorship programmes, particularly programmes delivered through digital platforms and tele-mentoring approaches such as Project ECHO. The study examines how health professionals value different programme features (for example, whether training is delivered in-person or online, how long sessions are, how often they occur, the level of mentorship and interaction, whether a certificate is provided, and what supports are available to make participation feasible). The results will be used to inform the design of scalable training models that are acceptable to health professionals and feasible to implement under constrained resources.</p>" +
@@ -173,7 +184,7 @@
   /* ----- introduction to the choices ----- */
   function renderIntro1() {
     shell(
-      '<p class="eyebrow">The choice questions</p><h1>The situation</h1>' +
+      "<h1>Imagine this situation</h1>" +
       "<p>Imagine that your employer, the Ministry of Health or a partner organisation is offering health professionals in your area a new training and mentoring programme. The programme aims to strengthen clinical skills in an area that is relevant to your daily work.</p>" +
       "<p>The programme could be organised in different ways. On the next pages you will see pairs of programmes, called <b>Programme A</b> and <b>Programme B</b>. The two programmes differ only in the features listed. Everything else about them is the same, including the clinical topic and the quality of the teachers.</p>" +
       "<p>For each pair we will ask you two questions:</p>" +
@@ -191,14 +202,14 @@
   }
 
   function renderGuidePage() {
-    shell('<p class="eyebrow">The choice questions</p><h1>What the features mean</h1>' +
+    shell("<h1>What the features mean</h1>" +
       "<p>Each programme is described by the features below. Please read them carefully. During the choice questions you can open this guide again at any time with the <b>Feature guide</b> button.</p>" +
       guideTable() + navButtons());
     bind();
   }
 
   function renderIntro3() {
-    shell('<p class="eyebrow">The choice questions</p><h1>Why your answers matter</h1>' +
+    shell("<h1>Before you start</h1>" +
       "<p>The results of this survey will be shared with the Ministries of Health and with organisations that run training programmes in Ethiopia and Somaliland, to help them decide how future programmes should be designed. Please answer as if the programmes were real and your choice would decide whether you take part.</p>" +
       "<p>In surveys like this one, people sometimes choose options they would not choose in real life: for example, a programme held at times they could not really attend, or one that costs more than they would really pay. Please keep the real limits on your time, money and internet access in mind when you choose.</p>" +
       navButtons());
@@ -233,7 +244,7 @@
         '<label class="opt' + (o === 1 ? " on" : "") + '"><input type="radio" name="dr" value="1"' + (o === 1 ? " checked" : "") + "> Yes, I would sign up for Programme " + c + "</label>" +
         '<label class="opt' + (o === 0 ? " on" : "") + '"><input type="radio" name="dr" value="0"' + (o === 0 ? " checked" : "") + "> No, I would not sign up for either programme</label></fieldset>";
     }
-    return '<div class="task-top"><div><p class="eyebrow">' + title + "</p>" + (sub || "") + "</div>" +
+    return '<div class="task-top"><div><h1>' + title + "</h1>" + (sub || "") + "</div>" +
       '<button type="button" class="btn small ghost" id="guideBtn">Feature guide</button></div>' +
       choiceGrid(rec.a, rec.b, c) + q1 + q2;
   }
@@ -363,8 +374,29 @@
     return h + "</fieldset>";
   }
 
+  /* Applies the answer logic for a page: hides questions that do not apply (and clears their answers),
+     fills in answers that follow from earlier ones, and drops answers no longer among the options. */
+  function prepareQuestions(p) {
+    state.derived = state.derived || {};
+    var shown = [];
+    p.questions.forEach(function (q) {
+      if (q.showIf && !q.showIf(state)) { delete state.answers[q.id]; delete state.other[q.id]; delete state.derived[q.id]; return; }
+      var d = q.derive ? q.derive(state) : null;
+      if (d != null) { state.answers[q.id] = d; state.derived[q.id] = true; return; }
+      if (state.derived[q.id]) { delete state.answers[q.id]; delete state.derived[q.id]; }
+      if ((q.type === "single" || q.type === "multi") && state.answers[q.id] != null) {
+        var labels = opts(q).map(label);
+        if (q.type === "single" && labels.indexOf(state.answers[q.id]) < 0) delete state.answers[q.id];
+        if (q.type === "multi") state.answers[q.id] = state.answers[q.id].filter(function (v) { return labels.indexOf(v) >= 0; });
+      }
+      shown.push(q);
+    });
+    save();
+    return shown;
+  }
+
   function renderQuestions(p) {
-    var qs = p.questions.filter(function (q) { return !q.showIf || q.showIf(state); });
+    var qs = prepareQuestions(p);
     shell((p.title ? '<h1>' + esc(p.title) + "</h1>" : "") + (p.intro || "") + qs.map(renderQ).join("") +
       navButtons(p.submit ? "Submit" : "Next"));
 
@@ -397,7 +429,8 @@
         fs.classList.remove("missing");
         save();
         // answers can change which later questions are shown on the same page
-        if (p.questions.some(function (x) { return x.showIf; })) { var y = window.scrollY; renderQuestions(p); window.scrollTo(0, y); }
+        // an answer can change which questions, or which options, follow on the same page
+        if (q.type !== "grid") { var y = window.scrollY; renderQuestions(p); window.scrollTo(0, y); }
       });
       fs.addEventListener("input", function (e) {
         if (e.target.tagName === "TEXTAREA") { state.answers[id] = e.target.value; save(); }
@@ -448,11 +481,11 @@
   function renderThanks() {
     var c = state.answers.S1 || "your country";
     shell("<h1>Thank you</h1>" +
-      "<p>You have completed the survey. Your answers will help shape how future training and mentoring programmes are designed in Ethiopia and Somaliland.</p>" +
+      "<p>You have completed the survey. Your answers will be used to inform how future training and mentoring programmes are designed in Ethiopia and Somaliland.</p>" +
       "<p>If you would like a short summary of the findings when the study is finished, please email " + esc(S.contactName) + ' at <a href="mailto:' + esc(S.contactEmail) + '">' + esc(S.contactEmail) + "</a>. Your email will not be linked to your answers.</p>" +
       "<p>If any of these questions raised concerns about your wellbeing at work, please consider speaking to someone you trust or to your professional association.</p>" +
       "<p>Please feel free to share the survey link with other doctors, nurses and midwives working in " + esc(c) + ".</p>" +
-      (S.draftBanner ? '<div class="review-box"><h3>For the study team</h3><p>This draft keeps answers on this device only. Download them to check the data layout.</p>' +
+      (PREVIEW ? '<div class="review-box"><h3>For the study team</h3><p>This draft keeps answers on this device only. Download them to check the data layout.</p>' +
         '<div class="nav wrapnav"><button type="button" class="btn ghost" id="dl">Download answers (CSV)</button><button type="button" class="btn ghost" id="cp">Copy answers</button><button type="button" class="btn ghost" id="again2">Start a new response</button></div><p class="muted" id="cpmsg"></p></div>' : ""),
       { noProgress: true });
     var d = document.getElementById("dl");
@@ -485,6 +518,7 @@
       else if (v && typeof v === "object") Object.keys(v).forEach(function (r, i) { row[k + "_" + (i + 1) + " " + r] = v[r]; });
       else row[k] = v;
       if (s.other[k]) row[k + "_other"] = s.other[k];
+      if (s.derived && s.derived[k]) row[k + "_auto"] = 1;
     });
     return row;
   }
@@ -509,8 +543,8 @@
   function previewBar() {
     var bar = document.createElement("div");
     bar.className = "preview-bar";
-    bar.innerHTML = "<b>Review mode</b> answers not required &middot; block " + state.block +
-      ' &middot; <select id="jump">' + window.PAGES.map(function (p, i) {
+    bar.innerHTML = "<b>Review mode:</b> answers are not required. Block " + state.block + "." +
+      ' <select id="jump">' + window.PAGES.map(function (p, i) {
         return '<option value="' + i + '"' + (i === state.page ? " selected" : "") + ">" + (i + 1) + ". " + p.id + "</option>";
       }).join("") + '</select> <button type="button" id="rs">Restart</button>';
     app.prepend(bar);
@@ -523,10 +557,9 @@
   }
 
   /* ---------- start ---------- */
-  if (S.draftBanner) {
+  if (S.draftBanner && PREVIEW) {
     var b = document.getElementById("draft");
     if (b) b.hidden = false;
   }
-  document.getElementById("restartLink").onclick = function (e) { e.preventDefault(); restart(); };
   render();
 })();

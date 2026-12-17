@@ -43,7 +43,7 @@ Seven features, taken from the attribute and level review, with ECHO built from 
 
 The current design has 16 tasks in 2 blocks of 8 (D-efficient for an MNL model with zero priors, dummy coding). Fully online programmes never carry the larger allowance, and no task repeats the same level on more than two features. It will be replaced by the final NGENE design after expert scoring and piloting.
 
-Money amounts are set per country in `js/config.js` (Ethiopia: 300 birr fee, 500 or 1,000 birr allowance a month; Somaliland: US$5 fee, US$10 or US$20 allowance). They are for discussion with the country teams.
+Money amounts are set per country in `js/config.js` (Ethiopia: 500 birr fee, 500 or 1,000 birr allowance a month; Somaliland: US$10 fee, US$10 or US$20 allowance). They are set at about 4% and 9% of a typical monthly entry salary, with the fee and the smaller allowance equal so the model can test whether paying and receiving the same amount are valued the same way. To be confirmed with the country teams.
 
 ## Files
 
@@ -63,7 +63,7 @@ To change wording, edit `js/questions.js` or `js/config.js`. To load the NGENE d
 
 For each respondent: a random ID, start and finish time, device type, recruitment channel, block, the task order, and for each of the eight tasks the design row, the choice (A or B), the follow-up answer (1 = would sign up, 0 = neither) and seconds on the page. Also the practice answer, the number of times the feature guide was opened, and every survey answer. No IP address, location or name is collected.
 
-On the thank-you page, the draft offers a CSV download of all responses completed on that device, so the team can check the data layout.
+In review mode (`?preview`), a strip at the top marks the page as a draft, and the thank-you page offers a CSV download of all responses completed on that device. Respondents using the normal link see neither.
 
 ## Deploying on GitHub Pages
 
@@ -79,3 +79,14 @@ GitHub Pages hosts static files only, so this version cannot collect responses c
 ## Contact
 
 Dr Rocco Friebel, Department of Health Policy, LSE (R.Friebel@lse.ac.uk)
+
+## Answer logic
+
+- Country decides the role list (health officer in Ethiopia only), facility types, regions and data-cost bands. Changing the country clears answers that no longer apply.
+- Region decides the area question: Addis Ababa is recorded as the capital without asking; "Capital city (Hargeisa)" is offered only for Maroodi Jeex.
+- Private and NGO facilities fill in the owner question automatically.
+- Qualification options follow the professional role, and years of experience are limited by age band.
+- If no training was attended in the last 12 months, the training-mode and per diem questions are filled in and skipped.
+- Someone who reported Project ECHO or tele-mentoring training is not offered "I had not heard of Project ECHO".
+- Device for online training only lists devices the respondent said they have.
+- Answers filled in automatically are marked with an `_auto` column in the export.
