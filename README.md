@@ -71,7 +71,6 @@ On the thank-you page, the draft offers a CSV download of all responses complete
 2. In the repository go to **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save.
 3. After a minute the survey is live at `https://<your-username>.github.io/echo-training-dce-survey/`.
 
-The `.nojekyll` file tells GitHub Pages to serve the files as they are.
 
 ## Before live data collection
 
