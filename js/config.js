@@ -4,10 +4,14 @@ window.STUDY = {
   title: "Health professionals\u2019 preferences for training and mentoring programmes",
   fullTitle: "ECHO or In-Person? Health Professionals\u2019 Preferences for Scalable Training in Ethiopia and Somaliland",
   institution: "The London School of Economics and Political Science",
-  contactName: "Dr Rocco Friebel",
-  contactEmail: "R.Friebel@lse.ac.uk",
+  contactName: "Dr Mesfin Genie",                 // for questions about the survey
+  contactEmail: "mesfin.genie@newcastle.edu.au",
+  ciName: "Dr Rocco Friebel",                     // Chief Investigator, as named in the approved information sheet
+  ciEmail: "R.Friebel@lse.ac.uk",
+  teamReview: true,         // team review version: comment boxes, team notes, answers not required.
+                            // Set to false before the survey goes to respondents.
+  reviewEmail: "mesfin.genie@newcastle.edu.au",   // where team comments are sent
   ethicsRef: "",            // LSE Research Ethics Review Board reference, e.g. "123456". Shown when filled in.
-  draftBanner: true,        // shows a "draft" strip, but only in review mode (index.html?preview)
   tasksPerRespondent: 8
 };
 
@@ -107,3 +111,24 @@ window.ATTRIBUTES = [
 
 /* Practice question. Programme B is equal or better on every feature that differs. Not analysed as a preference. */
 window.PRACTICE = { A: [2, 1, 1, 0, 0, 0, 0], B: [2, 1, 1, 0, 2, 2, 1] };
+
+/* Notes shown only to the study team in the review version, one per page (page ids are in questions.js). */
+window.TEAM_NOTES = {
+  welcome: "This is a working draft for the study team. Please go through it as a respondent would. Answers are not required, so you can move on without answering. Use the comment box at the bottom of any page, then press \u201cSend comments\u201d (in the grey bar at the top, or on the last page). Nothing is collected: your answers and comments stay in your browser until you send them.",
+  pis: "This is the text of the approved Participant Information Sheet (Version 1.0). Changes to this wording would need an ethics amendment.",
+  consent: "Explicit Yes/No consent after the information sheet, as in section 5.2 of the protocol. Choosing No ends the survey.",
+  screening: "Answers that make someone ineligible end the survey. \u201cHealth officer\u201d is offered in Ethiopia only.",
+  intro1: "The scenario wording is a draft. It will be tested in the think-aloud interviews.",
+  intro2: "The features and levels are provisional. They come from the literature review and will be revised after the expert scorecard exercise.",
+  intro3: "This page asks people to answer as they would in real life. It is a standard way to reduce hypothetical bias in choice experiments.",
+  practice: "Programme B is better than or equal to Programme A on every feature, so choosing B shows the task was understood. This answer is not used in the analysis.",
+  tasks: "Please note: these choice sets were made by hand to show how the survey will look and work. They are included for the survey structure only. The final choice sets will be generated with NGENE software once the expert scorecard exercise is complete. Each respondent will see 8 choice sets, in random order. The money amounts are placeholders until the country teams confirm them.",
+  debrief1: "These questions check how hard the choices were, how realistic they seemed, and whether any feature was ignored.",
+  debrief2: "The reasons question is shown only to people who chose \u201cneither\u201d at least once.",
+  work: "Answer lists change with the country chosen at the start (regions, facility types).",
+  work2: "If Addis Ababa is the region, the area is recorded as the capital without asking. Private and NGO facilities fill in the owner question automatically.",
+  training: "If no training was attended in the last 12 months, the questions on training format and per diems are skipped.",
+  digital: "The device question lists only the devices chosen in the question before it.",
+  career: "The burnout item is a validated single-item measure (Dolan et al., 2015).",
+  final: "Respondents press Submit here. In this review version nothing is sent anywhere."
+};

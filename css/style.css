@@ -143,6 +143,16 @@ table.d .lv .ic { width: 32px; height: 32px; }
 .guide-row ul { list-style: none; padding: 0; display: grid; gap: 8px; margin-top: 6px; }
 .cg-row.same .cg-cell { color: var(--muted); }
 
+/* team review */
+.team { margin: 30px 0 8px; padding: 14px 16px 10px; border: 1px dashed var(--acc); border-radius: 12px; background: var(--tint); }
+.team-note { margin: 0 0 12px; }
+p.team.team-note { margin: 16px 0 18px; padding: 12px 16px; }
+.team label.team-label:first-child { margin-top: 0; }
+.team-label { display: block; font-weight: 600; margin: 8px 0 6px; }
+.team textarea { margin-bottom: 4px; }
+.small { font-size: 14px; }
+.team .small { margin: 0; }
+
 /* phones */
 @media (max-width: 640px) {
   body { font-size: 16px; }

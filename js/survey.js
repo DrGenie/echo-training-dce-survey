@@ -7,7 +7,10 @@
   var STORE = "dce_survey_state_v1";
   var DONE = "dce_survey_completed_v1";
   var params = new URLSearchParams(location.search);
-  var PREVIEW = params.has("preview");
+  var S0 = window.STUDY;
+  var TEAM = !!S0.teamReview || params.has("preview");   // team review version
+  var PREVIEW = TEAM;
+  var CKEY = "dce_team_comments_v1";
   var A = window.ATTRIBUTES, S = window.STUDY;
 
   var app = document.getElementById("app");
@@ -118,8 +121,87 @@
     document.getElementById("steplabel").textContent = p.kind === "tasks" ?
       "Choice questions" : (LABELS[p.id] || "");
     document.getElementById("stepright").textContent = progress() + "% complete";
-    app.innerHTML = inner;
-    if (PREVIEW) previewBar();
+    var note = TEAM && (window.TEAM_NOTES || {})[state.exit ? "" : p.id];
+    app.innerHTML = (note ? '<p class="team team-note"><b>Note for the team.</b> ' + esc(note) + "</p>" : "") + inner + (TEAM ? teamPanel(p) : "");
+    if (TEAM) { previewBar(); wireTeamPanel(); }
+  }
+
+  /* ---------- team review: notes and comments ---------- */
+  function comments() { try { return JSON.parse(localStorage.getItem(CKEY)) || { pages: {} }; } catch (e) { return { pages: {} }; } }
+  function saveComments(c) { try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch (e) {} }
+  function pageKey(p) {
+    if (state.exit) return "exit";
+    return p.kind === "tasks" ? "Choice question " + (state.taskIndex + 1) : (LABELS[p.id] ? LABELS[p.id] + " (" + p.id + ")" : p.id);
+  }
+  function teamPanel(p) {
+    var key = pageKey(p);
+    var txt = comments().pages[key] || "";
+    return '<section class="team" aria-label="For the study team">' +
+      '<label class="team-label" for="tc">Your comments on this page</label>' +
+      '<textarea id="tc" rows="3" placeholder="Wording, layout, anything unclear or missing">' + esc(txt) + "</textarea>" +
+      '<p class="muted small" id="tcmsg">' + (txt ? "Saved in this browser." : "Comments are saved in this browser as you type.") + "</p></section>";
+  }
+  function wireTeamPanel() {
+    var t = document.getElementById("tc");
+    if (!t) return;
+    var key = pageKey(window.PAGES[state.page]);
+    t.oninput = function () {
+      var c = comments();
+      if (t.value.trim()) c.pages[key] = t.value; else delete c.pages[key];
+      saveComments(c);
+      document.getElementById("tcmsg").textContent = "Saved in this browser.";
+    };
+  }
+  function commentText() {
+    var c = comments(), keys = Object.keys(c.pages);
+    var lines = ["Comments on the DCE survey draft", "Reviewer: " + (c.name || "(name not given)"), "Date: " + new Date().toLocaleString(), ""];
+    if (c.general) lines.push("General comments:", c.general, "");
+    keys.forEach(function (k) { lines.push("[" + k + "]", c.pages[k], ""); });
+    if (!keys.length && !c.general) lines.push("(No comments written yet.)");
+    return lines.join("\n");
+  }
+  function openSend() {
+    var c = comments();
+    var n = Object.keys(c.pages).length;
+    var m = document.createElement("div");
+    m.className = "modal";
+    m.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true" aria-label="Send comments"><div class="modal-head"><h2>Send your comments</h2>' +
+      '<button type="button" class="btn small ghost" id="cx">Close</button></div>' +
+      "<p>You have comments on " + n + " page" + (n === 1 ? "" : "s") + ". Add your name and any general comments, then send them to " + esc(S.reviewEmail) + ".</p>" +
+      '<label class="team-label" for="rn">Your name</label><input type="text" class="specify" style="margin-left:0;width:100%" id="rn" value="' + esc(c.name || "") + '">' +
+      '<label class="team-label" for="rg">General comments on the whole survey</label><textarea id="rg" rows="5">' + esc(c.general || "") + "</textarea>" +
+      '<div class="nav wrapnav"><button type="button" class="btn" id="em">Send by email</button><button type="button" class="btn ghost" id="dlc">Download as a file</button><button type="button" class="btn ghost" id="cpc">Copy</button></div>' +
+      '<p class="muted small" id="smsg">\u201cSend by email\u201d opens your email app with the comments filled in. If it does not open, download the file and attach it to an email to ' + esc(S.reviewEmail) + ".</p></div>";
+    document.body.appendChild(m);
+    function store() { var x = comments(); x.name = document.getElementById("rn").value; x.general = document.getElementById("rg").value; saveComments(x); }
+    document.getElementById("rn").oninput = store;
+    document.getElementById("rg").oninput = store;
+    document.getElementById("cx").onclick = function () { m.remove(); };
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+    document.getElementById("em").onclick = function () {
+      store();
+      var txt = commentText(), name = comments().name || "a team member";
+      var subject = "Survey draft comments from " + name;
+      var body = encodeURIComponent(txt);
+      if (body.length > 1800) {
+        downloadText(txt);
+        body = encodeURIComponent("My comments on the survey draft are in the attached file (dce_survey_comments.txt).");
+        document.getElementById("smsg").textContent = "Your comments were too long for an email link, so they were downloaded as a file. Please attach dce_survey_comments.txt to the email that has opened.";
+      }
+      location.href = "mailto:" + S.reviewEmail + "?subject=" + encodeURIComponent(subject) + "&body=" + body;
+    };
+    document.getElementById("dlc").onclick = function () { store(); downloadText(commentText()); };
+    document.getElementById("cpc").onclick = function () {
+      store();
+      navigator.clipboard.writeText(commentText()).then(function () { document.getElementById("smsg").textContent = "Copied. Paste into an email to " + S.reviewEmail + "."; },
+        function () { document.getElementById("smsg").textContent = "Copying is not allowed here. Please use Download instead."; });
+    };
+  }
+  function downloadText(txt) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
+    a.download = "dce_survey_comments.txt";
+    document.body.appendChild(a); a.click(); a.remove();
   }
 
   function navButtons(nextLabel, hideBack) {
@@ -184,7 +266,7 @@
       "<h3>Are there any risks involved in participating in this research?</h3><p>There are no anticipated risks associated with participating in this research. However, you may experience some stress when considering trade-offs between programme options. You can stop the survey at any time.</p>" +
       "<h3>How will your privacy be protected?</h3><p>The survey does not ask for your name or personal contact details. Only authorised members of the research team will have access to the de-identified dataset. Results will be reported in aggregate form, and small groups will not be reported where doing so could risk identification. Data will be stored securely on LSE\u2019s systems in password-protected folders and retained for at least five years after the study is completed, in line with LSE\u2019s requirements.</p>" +
       "<h3>How will the information be used?</h3><p>The information will be analysed and may be reported in academic publications, presentations, and policy reports. Individual participants will not be identifiable in any outputs. De-identified data may be shared for legitimate academic purposes (for example, peer review, audit, or further research), subject to ethics and governance requirements. If you would like a brief summary of the findings, you may request it by emailing the Chief Investigator after the study is completed.</p>" +
-      "<h3>Further information and concerns</h3><p>This project has been approved by LSE\u2019s Research Ethics Review Board" + ethics + ". If you have questions, or concerns about your rights as a participant or the way the research is conducted, please contact " + esc(S.contactName) + ' at <a href="mailto:' + esc(S.contactEmail) + '">' + esc(S.contactEmail) + "</a>.</p>" +
+      "<h3>Further information and concerns</h3><p>This project has been approved by LSE\u2019s Research Ethics Review Board" + ethics + ". If you have questions, or concerns about your rights as a participant or the way the research is conducted, please contact " + esc(S.ciName) + ' at <a href="mailto:' + esc(S.ciEmail) + '">' + esc(S.ciEmail) + "</a>.</p>" +
       "</div>" + navButtons("I have read this information"));
     bind();
   }
@@ -493,9 +575,13 @@
       "<p>If you would like a short summary of the findings when the study is finished, please email " + esc(S.contactName) + ' at <a href="mailto:' + esc(S.contactEmail) + '">' + esc(S.contactEmail) + "</a>. Your email will not be linked to your answers.</p>" +
       "<p>If any of these questions raised concerns about your wellbeing at work, please consider speaking to someone you trust or to your professional association.</p>" +
       "<p>Please feel free to share the survey link with other doctors, nurses and midwives working in " + esc(c) + ".</p>" +
-      (PREVIEW ? '<div class="review-box"><h3>For the study team</h3><p>This draft keeps answers on this device only. Download them to check the data layout.</p>' +
+      (PREVIEW ? '<div class="review-box"><h3>For the study team</h3><p>Thank you for reviewing the survey. Please send your comments to Mesfin with the button below.</p>' +
+        '<div class="nav wrapnav"><button type="button" class="btn" id="sendc2">Send comments</button></div>' +
+        '<p>You can also download the answers you gave, to see how the data will be laid out.</p>' +
         '<div class="nav wrapnav"><button type="button" class="btn ghost" id="dl">Download answers (CSV)</button><button type="button" class="btn ghost" id="cp">Copy answers</button><button type="button" class="btn ghost" id="again2">Start a new response</button></div><p class="muted" id="cpmsg"></p></div>' : ""),
       { noProgress: true });
+    var sc2 = document.getElementById("sendc2");
+    if (sc2) sc2.onclick = openSend;
     var d = document.getElementById("dl");
     if (d) d.onclick = downloadCSV;
     var cp = document.getElementById("cp");
@@ -547,14 +633,14 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
 
-  /* ---------- review mode (?preview) ---------- */
+  /* ---------- team review bar ---------- */
   function previewBar() {
     var bar = document.createElement("div");
     bar.className = "preview-bar";
-    bar.innerHTML = "<b>Review mode:</b> answers are not required. Block " + state.block + "." +
+    bar.innerHTML = '<b>Team review.</b> Answers are not required. Block ' + state.block + '. Go to page:' +
       ' <select id="jump">' + window.PAGES.map(function (p, i) {
         return '<option value="' + i + '"' + (i === state.page ? " selected" : "") + ">" + (i + 1) + ". " + p.id + "</option>";
-      }).join("") + '</select> <button type="button" id="rs">Restart</button>';
+      }).join("") + '</select> <button type="button" id="rs">Restart</button> <button type="button" class="btn small" id="sendc">Send comments</button>';
     app.prepend(bar);
     document.getElementById("jump").onchange = function () {
       state.exit = null;
@@ -562,10 +648,11 @@
       state.taskIndex = 0; go(parseInt(this.value, 10));
     };
     document.getElementById("rs").onclick = restart;
+    document.getElementById("sendc").onclick = openSend;
   }
 
   /* ---------- start ---------- */
-  if (S.draftBanner && PREVIEW) {
+  if (TEAM) {
     var b = document.getElementById("draft");
     if (b) b.hidden = false;
   }

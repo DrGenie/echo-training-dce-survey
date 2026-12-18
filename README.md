@@ -6,6 +6,14 @@ Doctors, nurses and midwives compare pairs of training programmes in a discrete 
 
 This is a working draft for study team review. It runs entirely in the browser: answers are kept on the respondent's device and are not sent to any server.
 
+## Team review version
+
+`teamReview: true` in `js/config.js` turns on the review version used now. Every page shows a short note for the team and a comment box. Comments are saved in the reviewer's browser, and the **Send comments** button (top bar, and on the last page) emails them to mesfin.genie@newcastle.edu.au, or downloads them as a text file to attach. Answers are not required, and a menu jumps to any page.
+
+The choice sets in this draft were made by hand to show the survey structure only. The final choice sets will be generated with NGENE once the expert scorecard exercise is complete.
+
+Set `teamReview: false` before the survey goes to respondents.
+
 ## Pages
 
 | Page | What it shows |
@@ -78,7 +86,7 @@ GitHub Pages hosts static files only, so this version cannot collect responses c
 
 ## Contact
 
-Dr Rocco Friebel, Department of Health Policy, LSE (R.Friebel@lse.ac.uk)
+Dr Mesfin Genie (mesfin.genie@newcastle.edu.au)
 
 ## Answer logic
 
